@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.db
+.storage/
+node_modules/
+.next/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/
+catboost_info/

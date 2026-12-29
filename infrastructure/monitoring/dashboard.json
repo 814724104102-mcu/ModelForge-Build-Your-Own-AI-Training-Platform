@@ -1,0 +1,134 @@
+{
+  "uid": "forge-ops",
+  "title": "ModelForge operations",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "running jobs",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_running_jobs",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "active models",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_active_models",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "prediction rows",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_prediction_rows",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "failed requests",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_failed_requests",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "mean latency ms",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_mean_latency_ms",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "completed runs",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "forge"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "forge_completed_runs",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

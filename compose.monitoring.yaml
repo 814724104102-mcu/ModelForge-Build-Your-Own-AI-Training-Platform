@@ -1,0 +1,25 @@
+services:
+  metrics:
+    image: modelforge-api:local
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:?required}@db:5432/postgres
+    command: ["python","-m","uvicorn","backend.metrics:app","--host","0.0.0.0","--port","9101"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [metrics]
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?required}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      NO_PROXY: "prometheus,localhost,127.0.0.1"
+      no_proxy: "prometheus,localhost,127.0.0.1"
+    ports: ["127.0.0.1:3300:3000"]
+    volumes:
+      - ./infrastructure/monitoring/source.yaml:/etc/grafana/provisioning/datasources/forge.yaml:ro
+      - ./infrastructure/monitoring/provider.yaml:/etc/grafana/provisioning/dashboards/forge.yaml:ro
+      - ./infrastructure/monitoring/dashboard.json:/var/lib/grafana/dashboards/forge.json:ro
+    depends_on: [prometheus]

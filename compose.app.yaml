@@ -1,0 +1,57 @@
+x-backend: &backend
+  image: modelforge-api:local
+  build:
+    context: .
+    dockerfile: infrastructure/api.Dockerfile
+  environment:
+    DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:?required}@db:5432/postgres
+    REDIS_URL: redis://redis:6379/0
+    RATE_LIMIT_REDIS_URL: redis://redis:6379/1
+    DATA_DIR: /store
+    OPENBLAS_NUM_THREADS: "1"
+  volumes: ["objects:/store"]
+services:
+  db:
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres"]
+      interval: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    command: ["alembic","upgrade","head"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:8000/openapi.json',timeout=4)"]
+      interval: 5s
+      timeout: 7s
+      retries: 30
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+  worker:
+    <<: *backend
+    mem_limit: 4g
+    pids_limit: 256
+    cpus: 2.0
+    command: ["python","-m","celery","-A","backend.jobs:celery","worker","-c","1"]
+    depends_on:
+      api: {condition: service_healthy}
+  scheduler:
+    <<: *backend
+    command: ["python","-m","celery","-A","backend.jobs:celery","beat","--schedule=/tmp/forgebeat"]
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    image: modelforge-web:local
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  objects: {}
